@@ -1,0 +1,353 @@
+import { useState } from "react";
+
+const RED = "#FF3B30";
+const font = "'Pretendard', 'Noto Sans KR', sans-serif";
+
+const defaultData = {
+  title: "AI R&D\nHACKATHON",
+  deadline: "March 27, 2026 — 12:00 PM KST",
+  applyUrl: "GOOGLE_FORM_URL_HERE",
+  schedule: [
+    { date: "~ 03.27 (Fri) 12:00", ko: "지원 마감", en: "Application Deadline", highlight: true },
+    { date: "03.28 (Sat) – 03.29 (Sun)", ko: "1차 예선 (온라인)", en: "Round 1 — Online", highlight: false },
+    { date: "03.30 (Mon)", ko: "2차 합격자 발표", en: "Round 2 Announcement", highlight: false },
+    { date: "04.04 (Sat) – 04.05 (Sun)", ko: "2차 본선 (오프라인)", en: "Final Round — Offline", sub: "서울 강남구 테헤란로 231, 센터필드 EAST타워 (역삼역 8번 출구, 도보 10분)", subEn: "Centerfield EAST Tower, 231 Teheran-ro, Gangnam-gu, Seoul (10 min walk from Yeoksam Stn. Exit 8)", highlight: false },
+  ],
+  prizes: [
+    { rank: "1st", ko: "1등", amount: "5,000,000원", sub: "KRW 5,000,000" },
+    { rank: "2nd", ko: "2등", amount: "3,000,000원", sub: "KRW 3,000,000" },
+    { rank: "3rd", ko: "3등", amount: "1,000,000원", sub: "KRW 1,000,000" },
+  ],
+  fastTrack: {
+    count: "상위 10명 · Top 10",
+    highlight: "서류 · 직무테스트 · 직무면접 전형 면제",
+    highlightEn: "Resume screening, skills test, and job interview stages are all waived — go straight to the final interview.",
+    desc: "크래프톤, 루도 로보틱스, 크래프톤-한화 합작사 3개 사 채용 패스트트랙 제공",
+    descEn: "Fast track recruitment opportunity at all 3 companies",
+  },
+  hosts: [
+    { name: "KRAFTON", desc: "글로벌 게임 회사로, AI 원천기술 역량과 방대한 데이터를 기반으로 피지컬 AI 및 로보틱스 분야로 사업을 확장하고 있습니다.", descEn: "A global game company expanding into Physical AI and robotics, leveraging deep AI capabilities and large-scale interaction data." },
+    { name: "Ludo Robotics", desc: "크래프톤의 피지컬 AI·로보틱스 연구 전담 법인으로, 미국 샌프란시스코에 본사를 두고 있습니다.", descEn: "Krafton's dedicated Physical AI and robotics research entity, headquartered in San Francisco, USA." },
+    { name: "KRAFTON × Hanwha JV", desc: "크래프톤과 한화의 합작사로, 피지컬 AI 기술의 실증 및 사업화를 목표로 설립 추진 중입니다.", descEn: "A joint venture between Krafton and Hanwha, focused on commercializing Physical AI technologies across industries." },
+  ],
+  faq: [
+    { q: "참가 자격에 제한이 있나요?\nAre there eligibility requirements?", a: "전공, 나이, 학력, 경력에 관계없이 국내외 누구나 지원할 수 있습니다.\nAnyone can apply regardless of major, age, education level, or employment status." },
+    { q: "재직 중인데 지원할 수 있나요?\nCan I apply if I'm currently employed?", a: "네, 가능합니다. 학생, 취업준비생, 재직자 등 경력과 무관하게 누구나 지원할 수 있습니다.\nYes. Students, job seekers, and working professionals are all welcome to apply regardless of their current employment status." },
+    { q: "1차 예선은 어떻게 진행되나요?\nHow does the first round work?", a: "1차 예선은 온라인으로 진행되며, 출제된 AI R&D 문제를 각자의 환경에서 풀게 됩니다.\nThe first round is conducted online. Participants solve AI R&D problems in their own environment." },
+    { q: "외국인도 지원할 수 있나요?\nCan international applicants apply?", a: "네, 가능합니다. 단, 패스트트랙 채용 연계의 경우 외국인 지원자의 비자 조건이 학력에 따라 다를 수 있습니다. 해커톤 참가 자체에는 제한이 없으며, 채용 관련 사항은 패스트트랙 대상자에 한해 합격 후 채용팀을 통해 개별 안내드립니다.\nYes. Note that visa requirements for the fast track recruitment process may vary depending on educational background. There are no restrictions on participating in the hackathon itself. Recruitment-related matters will be communicated individually to fast track candidates after selection." },
+    { q: "패스트트랙 혜택은 무엇인가요?\nWhat is the Fast Track benefit?", a: "상위 10명에게는 크래프톤, 루도 로보틱스, 크래프톤-한화 합작사 3개 사의 채용 패스트트랙이 제공됩니다. 서류·직무테스트·직무면접 전형이 모두 면제되며, 종합 면접부터 시작합니다.\n\n패스트트랙 대상자는 3개 사 모두에 지원할 수 있는 기회가 보장되며, 1~3지망 기업을 선택해 제출하게 됩니다. 각 회사는 별도의 법인으로 운영되며, 최종 합류 법인은 면접 과정을 통해 결정됩니다.\nTop 10 participants receive a recruitment fast track at all 3 companies. Resume screening, skills test, and job interview stages are all waived — the process begins at the final interview.\n\nEligible participants may apply to all 3 companies and will indicate their 1st, 2nd, and 3rd preferences. Each company operates as a separate legal entity, and the final placement will be determined through the interview process." },
+    { q: "2차 본선은 어디서 진행되나요?\nWhere is the final round held?", a: "서울 강남구 테헤란로 231, 센터필드 EAST타워 크래프톤 역삼 오피스에서 오프라인으로 진행됩니다. 지하철 2호선 역삼역 8번 출구에서 도보 약 10분 거리입니다.\nThe final round is held at Krafton's Yeoksam office — Centerfield EAST Tower, 231 Teheran-ro, Gangnam-gu, Seoul. Approximately 10 min walk from Yeoksam Station (Line 2), Exit 8." },
+  ],
+  newsTabs: [
+    { label: "KRAFTON", articles: [
+      { title: "크래프톤, 한화에어로스페이스와 '피지컬 AI' 전략적 동맹 구축", titleEn: "Krafton builds strategic alliance with Hanwha Aerospace in Physical AI", date: "2026.03.13", url: "https://www.krafton.com/news/press/%ED%81%AC%EB%9E%98%ED%94%84%ED%86%A4-%ED%95%9C%ED%99%94%EC%97%90%EC%96%B4%EB%A1%9C%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%8A%A4%EC%99%80-%ED%94%BC%EC%A7%80%EC%BB%AC-ai-%EC%A0%84%EB%9E%B5/" },
+      { title: "크래프톤, 이강욱 신임 CAIO 선임", titleEn: "Krafton appoints Lee Kang-wook as new Chief AI Officer", date: "2026.02.24", url: "https://www.krafton.com/news/press/%ED%81%AC%EB%9E%98%ED%94%84%ED%86%A4-%EC%9D%B4%EA%B0%95%EC%9A%B1-%EC%8B%A0%EC%9E%84-caio-%EC%84%A0%EC%9E%84/" },
+    ]},
+    { label: "Ludo Robotics", articles: [
+      { title: "김창한 크래프톤 대표, 피지컬 AI·로보틱스 자회사 루도 로보틱스 대표 올라", titleEn: "Krafton CEO Kim Chang-han appointed head of Ludo Robotics", date: "2026.03.11", url: "https://www.ebn.co.kr/news/articleView.html?idxno=1702043" },
+      { title: "피지컬AI의 씨앗이 게임 속에? 크래프톤이 루도 로보틱스를 설립하는 이유", titleEn: "Why Krafton founded Ludo Robotics", date: "2026.02.23", url: "https://www.huffingtonpost.kr/news/articleView.html?idxno=242747" },
+    ]},
+  ],
+  publications: [
+    { title: "Secure Inference for Diffusion Models via Unconditional Scores", category: "Others", venue: "ICLR 2026", url: "https://www.krafton.ai/ko/others/10181/" },
+    { title: "See and Fix the Flaws: Enabling VLMs and Diffusion Models to Comprehend Visual Artifacts via Agentic Data Synthesis", category: "Multi-modal Learning", venue: "CVPR 2026", url: "https://www.krafton.ai/ko/multi-modal-learning/10055/" },
+    { title: "Not All Bits Are Equal: Scale-Dependent Memory Optimization Strategies for Reasoning Models", category: "Language Model", venue: "ICLR 2026", url: "https://www.krafton.ai/ko/language-model/9976/" },
+    { title: "VLM-SubtleBench: How Far Are VLMs from Human-Level Subtle Comparative Reasoning?", category: "Multi-modal Learning", venue: "ICLR 2026", url: "https://www.krafton.ai/ko/multi-modal-learning/9968/" },
+    { title: "T1: Tool-integrated Verification for Test-time Compute Scaling in Small Language Models", category: "Language Model", venue: "ICLR 2026", url: "https://www.krafton.ai/ko/language-model/9938/" },
+    { title: "Orak: A Foundational Benchmark for Training and Evaluating LLM Agents on Diverse Video Games", category: "Language Model", venue: "ICLR 2026", url: "https://www.krafton.ai/ko/language-model/9913/" },
+    { title: "Emotion Manipulation for Talking-head Videos via Facial Landmarks", category: "Vision & Animation", venue: "ACM ToG", url: "https://www.krafton.ai/ko/vision-animation/9892/" },
+    { title: "Distilling LLM Agent into Small Models with Retrieval and Code Tools", category: "Language Model", venue: "NeurIPS 2025", url: "https://www.krafton.ai/ko/language-model/9708/" },
+  ],
+};
+
+const steps = [
+  { ko: "서류", en: "Resume", strike: true },
+  { ko: "직무 테스트", en: "Skills Test", strike: true },
+  { ko: "직무 면접", en: "Job Interview", strike: true },
+  { ko: "종합 면접", en: "Final Interview", strike: false },
+];
+
+const Input = ({ value, onChange, label, multiline }) => (
+  <div style={{ marginBottom: "12px" }}>
+    {label && <p style={{ fontSize: "12px", color: "#888", margin: "0 0 4px", fontFamily: font }}>{label}</p>}
+    {multiline
+      ? <textarea value={value} onChange={e => onChange(e.target.value)} rows={3} style={{ width: "100%", background: "#111", border: "0.5px solid #333", borderRadius: "4px", color: "#f0f0f0", padding: "8px", fontSize: "13px", fontFamily: font, boxSizing: "border-box", resize: "vertical" }} />
+      : <input value={value} onChange={e => onChange(e.target.value)} style={{ width: "100%", background: "#111", border: "0.5px solid #333", borderRadius: "4px", color: "#f0f0f0", padding: "8px", fontSize: "13px", fontFamily: font, boxSizing: "border-box" }} />
+    }
+  </div>
+);
+
+const Section = ({ title, children }) => (
+  <div style={{ marginBottom: "32px", background: "#0f0f0f", border: "0.5px solid #222", borderRadius: "8px", padding: "20px" }}>
+    <p style={{ fontSize: "11px", letterSpacing: "2px", color: "#555", margin: "0 0 16px", fontFamily: font }}>{title}</p>
+    {children}
+  </div>
+);
+
+function AdminPage({ data, setData, setPage }) {
+  const upd = (key, val) => setData(d => ({ ...d, [key]: val }));
+  const updNested = (key, i, field, val) => setData(d => { const arr = [...d[key]]; arr[i] = { ...arr[i], [field]: val }; return { ...d, [key]: arr }; });
+  const updFT = (field, val) => setData(d => ({ ...d, fastTrack: { ...d.fastTrack, [field]: val } }));
+
+  return (
+    <div style={{ background: "#0a0a0a", minHeight: "100vh", fontFamily: font }}>
+      <div style={{ background: "#0f0f0f", borderBottom: "0.5px solid #222", padding: "16px 32px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+          <span style={{ fontWeight: "800", fontSize: "18px", color: RED, letterSpacing: "2px" }}>KRAFTON</span>
+          <span style={{ fontSize: "13px", color: "#555" }}>어드민</span>
+        </div>
+        <button onClick={() => setPage("landing")} style={{ background: RED, color: "#fff", border: "none", borderRadius: "4px", padding: "8px 20px", fontSize: "13px", fontWeight: "700", cursor: "pointer", fontFamily: font }}>페이지 보기 →</button>
+      </div>
+      <div style={{ maxWidth: "720px", margin: "0 auto", padding: "40px 24px" }}>
+        <Section title="개요 · OVERVIEW">
+          <Input label="제목" value={data.title} onChange={v => upd("title", v)} />
+          <Input label="마감일 표시 텍스트" value={data.deadline} onChange={v => upd("deadline", v)} />
+          <Input label="지원하기 버튼 URL" value={data.applyUrl} onChange={v => upd("applyUrl", v)} />
+        </Section>
+        <Section title="일정 · SCHEDULE">
+          {data.schedule.map((s, i) => (
+            <div key={i} style={{ marginBottom: "16px", padding: "12px", background: "#161616", borderRadius: "6px" }}>
+              <Input label="날짜" value={s.date} onChange={v => updNested("schedule", i, "date", v)} />
+              <Input label="한국어" value={s.ko} onChange={v => updNested("schedule", i, "ko", v)} />
+              <Input label="English" value={s.en} onChange={v => updNested("schedule", i, "en", v)} />
+            </div>
+          ))}
+        </Section>
+        <Section title="시상금 · PRIZES">
+          {data.prizes.map((p, i) => (
+            <div key={i} style={{ marginBottom: "16px", padding: "12px", background: "#161616", borderRadius: "6px" }}>
+              <p style={{ fontSize: "12px", color: "#555", margin: "0 0 8px", fontFamily: font }}>{p.rank}</p>
+              <Input label="금액 (한국어)" value={p.amount} onChange={v => updNested("prizes", i, "amount", v)} />
+              <Input label="금액 (영어)" value={p.sub} onChange={v => updNested("prizes", i, "sub", v)} />
+            </div>
+          ))}
+        </Section>
+        <Section title="패스트트랙 · FAST TRACK">
+          <Input label="대상" value={data.fastTrack.count} onChange={v => updFT("count", v)} />
+          <Input label="강조 문구 (한국어)" value={data.fastTrack.highlight} onChange={v => updFT("highlight", v)} />
+          <Input label="강조 문구 (English)" value={data.fastTrack.highlightEn} onChange={v => updFT("highlightEn", v)} multiline />
+          <Input label="설명 (한국어)" value={data.fastTrack.desc} onChange={v => updFT("desc", v)} />
+          <Input label="설명 (English)" value={data.fastTrack.descEn} onChange={v => updFT("descEn", v)} />
+        </Section>
+        <Section title="참여 기업 · COMPANIES">
+          {data.hosts.map((h, i) => (
+            <div key={i} style={{ marginBottom: "16px", padding: "12px", background: "#161616", borderRadius: "6px" }}>
+              <Input label="이름" value={h.name} onChange={v => updNested("hosts", i, "name", v)} />
+              <Input label="소개 (한국어)" value={h.desc} onChange={v => updNested("hosts", i, "desc", v)} multiline />
+              <Input label="소개 (English)" value={h.descEn} onChange={v => updNested("hosts", i, "descEn", v)} multiline />
+            </div>
+          ))}
+        </Section>
+        <Section title="FAQ">
+          {data.faq.map((f, i) => (
+            <div key={i} style={{ marginBottom: "16px", padding: "12px", background: "#161616", borderRadius: "6px" }}>
+              <Input label="질문" value={f.q} onChange={v => updNested("faq", i, "q", v)} multiline />
+              <Input label="답변" value={f.a} onChange={v => updNested("faq", i, "a", v)} multiline />
+            </div>
+          ))}
+        </Section>
+        <Section title="기사 링크 · NEWS">
+          {data.newsTabs.map((tab, ti) => (
+            <div key={ti} style={{ marginBottom: "20px" }}>
+              <p style={{ fontSize: "13px", color: "#aaa", margin: "0 0 12px", fontWeight: "700", fontFamily: font }}>{tab.label}</p>
+              {tab.articles.map((a, ai) => (
+                <div key={ai} style={{ marginBottom: "12px", padding: "12px", background: "#161616", borderRadius: "6px" }}>
+                  <Input label="제목 (한국어)" value={a.title} onChange={v => setData(d => ({ ...d, newsTabs: d.newsTabs.map((t, tIdx) => tIdx !== ti ? t : { ...t, articles: t.articles.map((art, aIdx) => aIdx !== ai ? art : { ...art, title: v }) }) }))} />
+                  <Input label="제목 (English)" value={a.titleEn} onChange={v => setData(d => ({ ...d, newsTabs: d.newsTabs.map((t, tIdx) => tIdx !== ti ? t : { ...t, articles: t.articles.map((art, aIdx) => aIdx !== ai ? art : { ...art, titleEn: v }) }) }))} />
+                  <Input label="날짜" value={a.date} onChange={v => setData(d => ({ ...d, newsTabs: d.newsTabs.map((t, tIdx) => tIdx !== ti ? t : { ...t, articles: t.articles.map((art, aIdx) => aIdx !== ai ? art : { ...art, date: v }) }) }))} />
+                  <Input label="URL" value={a.url} onChange={v => setData(d => ({ ...d, newsTabs: d.newsTabs.map((t, tIdx) => tIdx !== ti ? t : { ...t, articles: t.articles.map((art, aIdx) => aIdx !== ai ? art : { ...art, url: v }) }) }))} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </Section>
+        <div style={{ textAlign: "center", paddingBottom: "40px" }}>
+          <button onClick={() => setPage("landing")} style={{ background: RED, color: "#fff", border: "none", borderRadius: "4px", padding: "14px 40px", fontSize: "15px", fontWeight: "700", cursor: "pointer", fontFamily: font }}>저장 후 페이지 보기 →</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LandingPage({ data, setPage }) {
+  const [openFaq, setOpenFaq] = useState(null);
+  const [activeTab, setActiveTab] = useState(0);
+
+  return (
+    <div style={{ background: "#0a0a0a", color: "#f0f0f0", fontFamily: font, minHeight: "100vh" }}>
+      <style>{`@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');`}</style>
+
+      {/* Header */}
+      <div style={{ padding: "20px 32px", borderBottom: "0.5px solid #1e1e1e", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span style={{ fontWeight: "800", fontSize: "22px", color: RED, letterSpacing: "2px", fontFamily: font }}>KRAFTON</span>
+        <button onClick={() => setPage("admin")} style={{ background: "none", border: "0.5px solid #333", borderRadius: "4px", color: "#555", padding: "6px 14px", fontSize: "12px", cursor: "pointer", fontFamily: font }}>어드민</button>
+      </div>
+
+      {/* Hero */}
+      <div style={{ textAlign: "center", padding: "80px 24px 60px", borderBottom: "0.5px solid #222" }}>
+        <div style={{ display: "flex", justifyContent: "center", gap: "12px", marginBottom: "28px", flexWrap: "wrap" }}>
+          {["KRAFTON", "Ludo Robotics", "KRAFTON × Hanwha"].map(n => (
+            <span key={n} style={{ fontSize: "12px", padding: "4px 12px", border: "0.5px solid #444", borderRadius: "20px", color: "#aaa", fontFamily: font }}>{n}</span>
+          ))}
+        </div>
+        <h1 style={{ fontSize: "clamp(36px, 8vw, 72px)", fontWeight: "800", margin: "0 0 8px", letterSpacing: "-1px", color: "#fff", fontFamily: font, lineHeight: "1.1" }}>AI R&D</h1>
+        <h1 style={{ fontSize: "clamp(36px, 8vw, 72px)", fontWeight: "800", margin: "0 0 24px", letterSpacing: "-1px", color: "#fff", fontFamily: font, lineHeight: "1.1" }}>HACKATHON</h1>
+        <p style={{ fontSize: "16px", color: "#888", margin: "0 0 8px", fontFamily: font }}>전공·나이·학력·경력 무관 — 국내외 누구나</p>
+        <p style={{ fontSize: "14px", color: "#555", margin: "0 0 40px", fontFamily: font }}>Open to everyone, regardless of background</p>
+        <a href={data.applyUrl} style={{ display: "inline-block", background: RED, color: "#fff", padding: "18px 64px", borderRadius: "4px", fontWeight: "700", fontSize: "18px", textDecoration: "none", fontFamily: font }}>
+          지원하기 / Apply Now
+        </a>
+      </div>
+
+      {/* Schedule */}
+      <div style={{ maxWidth: "720px", margin: "0 auto", padding: "60px 24px", borderBottom: "0.5px solid #1e1e1e" }}>
+        <p style={{ fontSize: "11px", letterSpacing: "2px", color: "#555", marginBottom: "24px", fontFamily: font }}>SCHEDULE · 일정</p>
+        {data.schedule.map((s, i) => (
+          <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", padding: "20px 0", borderBottom: "0.5px solid #1e1e1e", alignItems: "center" }}>
+            <span style={{ fontSize: "13px", color: s.highlight ? RED : "#f0f0f0", fontWeight: s.highlight ? "700" : "400", fontFamily: font }}>{s.date}</span>
+            <div>
+              <p style={{ margin: 0, fontSize: "15px", color: s.highlight ? RED : "#f0f0f0", fontWeight: s.highlight ? "700" : "500", fontFamily: font }}>{s.ko}</p>
+              <p style={{ margin: 0, fontSize: "12px", color: s.highlight ? RED : "#555", fontFamily: font }}>{s.en}</p>
+              {s.sub && <p style={{ margin: "4px 0 0", fontSize: "11px", color: "#444", fontFamily: font }}>{s.sub}</p>}
+              {s.subEn && <p style={{ margin: "2px 0 0", fontSize: "11px", color: "#333", fontFamily: font }}>{s.subEn}</p>}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Prizes */}
+      <div style={{ borderTop: "0.5px solid #1e1e1e", borderBottom: "0.5px solid #1e1e1e", padding: "60px 24px" }}>
+        <div style={{ maxWidth: "720px", margin: "0 auto" }}>
+          <p style={{ fontSize: "11px", letterSpacing: "2px", color: "#555", marginBottom: "24px", fontFamily: font }}>PRIZES · 시상</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
+            {data.prizes.map((p, i) => (
+              <div key={i} style={{ background: i === 0 ? "#161616" : "#0f0f0f", border: i === 0 ? "0.5px solid #333" : "0.5px solid #1a1a1a", borderRadius: "8px", padding: "24px 16px", textAlign: "center" }}>
+                <p style={{ fontSize: "11px", color: "#555", margin: "0 0 8px", letterSpacing: "1px", fontFamily: font }}>{p.rank}</p>
+                <p style={{ fontSize: "22px", fontWeight: "700", color: i === 0 ? "#fff" : "#aaa", margin: "0 0 4px", fontFamily: font }}>{p.amount}</p>
+                <p style={{ fontSize: "11px", color: "#444", margin: 0, fontFamily: font }}>{p.sub}</p>
+              </div>
+            ))}
+          </div>
+          <p style={{ fontSize: "11px", color: "#444", margin: "10px 0 0", fontFamily: font }}>* 상금은 세전 금액입니다 · Prizes are subject to applicable taxes</p>
+
+          {/* Fast Track */}
+          <div style={{ marginTop: "32px", background: "#0f0f0f", border: `1.5px solid ${RED}`, borderRadius: "8px", padding: "28px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "8px", marginBottom: "8px" }}>
+              <p style={{ margin: 0, fontSize: "16px", fontWeight: "700", color: "#fff", fontFamily: font }}>채용 패스트트랙 · Fast Track</p>
+              <span style={{ fontSize: "12px", padding: "3px 10px", background: "#1a1a1a", border: `0.5px solid ${RED}`, borderRadius: "20px", color: RED, fontFamily: font, fontWeight: "700" }}>{data.fastTrack.count}</span>
+            </div>
+            <p style={{ fontSize: "14px", color: RED, margin: "0 0 4px", fontWeight: "700", fontFamily: font }}>{data.fastTrack.highlight}</p>
+            <p style={{ fontSize: "12px", color: "#666", margin: "0 0 20px", fontFamily: font }}>{data.fastTrack.highlightEn}</p>
+            <p style={{ fontSize: "13px", color: "#888", margin: "0 0 16px", fontFamily: font }}>{data.fastTrack.desc}<br />{data.fastTrack.descEn}</p>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "24px" }}>
+              {steps.map((s, i) => (
+                <div key={i} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <div style={{ textAlign: "center" }}>
+                    <p style={{ margin: 0, fontSize: "12px", color: s.strike ? RED : "#fff", textDecoration: s.strike ? "line-through" : "none", fontWeight: s.strike ? "400" : "700", fontFamily: font }}>{s.ko}</p>
+                    <p style={{ margin: 0, fontSize: "10px", color: s.strike ? "#553030" : "#666", fontFamily: font }}>{s.en}</p>
+                  </div>
+                  {i < steps.length - 1 && <span style={{ color: "#333", fontSize: "16px" }}>›</span>}
+                </div>
+              ))}
+            </div>
+            <p style={{ fontSize: "11px", color: "#555", margin: "0 0 20px", fontFamily: font }}>* 종합 면접부터 시작 · Process begins at the final interview stage</p>
+            <div style={{ borderTop: "0.5px solid #222", paddingTop: "20px", display: "flex", flexDirection: "column", gap: "12px" }}>
+              <p style={{ fontSize: "11px", letterSpacing: "2px", color: "#555", margin: "0 0 4px", fontFamily: font }}>PARTICIPATING COMPANIES · 참여 기업</p>
+              {data.hosts.map((h, i) => (
+                <div key={i} style={{ background: "#161616", border: "0.5px solid #2a2a2a", borderRadius: "6px", padding: "14px 16px" }}>
+                  <p style={{ margin: "0 0 4px", fontSize: "13px", fontWeight: "700", color: "#fff", fontFamily: font }}>{h.name}</p>
+                  <p style={{ margin: "0 0 2px", fontSize: "12px", color: "#666", lineHeight: "1.5", fontFamily: font }}>{h.desc}</p>
+                  <p style={{ margin: 0, fontSize: "11px", color: "#444", lineHeight: "1.5", fontFamily: font }}>{h.descEn}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Eligibility */}
+      <div style={{ maxWidth: "720px", margin: "0 auto", padding: "60px 24px", borderBottom: "0.5px solid #1e1e1e" }}>
+        <p style={{ fontSize: "11px", letterSpacing: "2px", color: "#555", marginBottom: "24px", fontFamily: font }}>ELIGIBILITY · 참가 자격</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px" }}>
+          {[
+            { ko: "전공 무관", en: "Any Field of Study", desc: "컴퓨터공학, 수학, 물리학 등 특정 전공에 제한 없이 AI R&D에 열정 있는 누구나 지원 가능합니다.", descEn: "No restrictions on field of study — anyone passionate about AI R&D is welcome." },
+            { ko: "나이 무관", en: "Any Age", desc: "나이 제한 없이 지원할 수 있습니다.", descEn: "There are no age restrictions for applicants." },
+            { ko: "학력 무관", en: "Any Degree Level", desc: "학사, 석사, 박사 재학생 및 졸업생 모두 참가할 수 있습니다.", descEn: "Open to bachelor's, master's, and PhD students and graduates alike." },
+            { ko: "경력 무관", en: "Any Experience Level", desc: "학생, 취업준비생, 현직 연구자 및 개발자 등 경력과 무관하게 참가할 수 있습니다.", descEn: "Students, job seekers, and working professionals are all welcome." },
+            { ko: "국내외 누구나", en: "Open Globally", desc: "국적에 관계없이 전 세계 누구나 지원 가능합니다. 외국인 지원자의 비자 관련 사항은 채용팀을 통해 개별 안내드립니다.", descEn: "Open to applicants worldwide. Visa-related matters for international participants will be handled individually." },
+          ].map(({ ko, en, desc, descEn }) => (
+            <div key={ko} style={{ background: "#0f0f0f", border: "0.5px solid #1e1e1e", borderRadius: "8px", padding: "20px" }}>
+              <p style={{ margin: "0 0 4px", fontSize: "15px", color: "#fff", fontWeight: "700", fontFamily: font }}>{ko}</p>
+              <p style={{ margin: "0 0 10px", fontSize: "11px", color: "#555", fontFamily: font }}>{en}</p>
+              <p style={{ margin: "0 0 4px", fontSize: "12px", color: "#888", lineHeight: "1.6", fontFamily: font }}>{desc}</p>
+              <p style={{ margin: 0, fontSize: "11px", color: "#444", lineHeight: "1.6", fontFamily: font }}>{descEn}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* News */}
+      <div style={{ maxWidth: "720px", margin: "0 auto", padding: "60px 24px", borderBottom: "0.5px solid #1e1e1e" }}>
+        <p style={{ fontSize: "11px", letterSpacing: "2px", color: "#555", marginBottom: "24px", fontFamily: font }}>NEWS · 최근 기사</p>
+        <div style={{ display: "flex", gap: "8px", marginBottom: "24px" }}>
+          {data.newsTabs.map((t, i) => (
+            <button key={i} onClick={() => setActiveTab(i)} style={{ background: activeTab === i ? RED : "none", color: activeTab === i ? "#fff" : "#555", border: `0.5px solid ${activeTab === i ? RED : "#333"}`, borderRadius: "20px", padding: "6px 16px", fontSize: "13px", cursor: "pointer", fontFamily: font }}>{t.label}</button>
+          ))}
+        </div>
+        {data.newsTabs[activeTab].articles.map((a, i) => (
+          <a key={i} href={a.url} target="_blank" rel="noopener noreferrer" style={{ display: "block", padding: "20px 0", borderBottom: "0.5px solid #1a1a1a", textDecoration: "none" }}>
+            <p style={{ margin: "0 0 4px", fontSize: "14px", color: "#ddd", lineHeight: "1.5", fontFamily: font }}>{a.title}</p>
+            <p style={{ margin: "0 0 4px", fontSize: "12px", color: "#555", lineHeight: "1.5", fontFamily: font }}>{a.titleEn}</p>
+            <p style={{ margin: 0, fontSize: "11px", color: "#444", fontFamily: font }}>{a.date}</p>
+          </a>
+        ))}
+      </div>
+
+      {/* Publications */}
+      <div style={{ maxWidth: "720px", margin: "0 auto", padding: "60px 24px", borderBottom: "0.5px solid #1e1e1e" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "24px", flexWrap: "wrap", gap: "8px" }}>
+          <p style={{ fontSize: "11px", letterSpacing: "2px", color: "#555", margin: 0, fontFamily: font }}>PUBLICATIONS</p>
+          <a href="https://www.krafton.ai/ko/research/publications/" target="_blank" rel="noopener noreferrer" style={{ fontSize: "12px", color: "#555", fontFamily: font, textDecoration: "none", border: "0.5px solid #333", borderRadius: "20px", padding: "4px 12px" }}>전체 보기 →</a>
+        </div>
+        {data.publications.map((p, i) => (
+          <a key={i} href={p.url} target="_blank" rel="noopener noreferrer" style={{ display: "block", padding: "16px 0", borderBottom: "0.5px solid #1a1a1a", textDecoration: "none" }}>
+            <div style={{ display: "flex", gap: "8px", marginBottom: "6px", flexWrap: "wrap" }}>
+              <span style={{ fontSize: "11px", padding: "2px 8px", background: "#161616", border: "0.5px solid #2a2a2a", borderRadius: "20px", color: "#666", fontFamily: font }}>{p.category}</span>
+              <span style={{ fontSize: "11px", padding: "2px 8px", background: "#161616", border: "0.5px solid #2a2a2a", borderRadius: "20px", color: RED, fontFamily: font }}>{p.venue}</span>
+            </div>
+            <p style={{ margin: 0, fontSize: "13px", color: "#ccc", lineHeight: "1.5", fontFamily: font }}>{p.title}</p>
+          </a>
+        ))}
+      </div>
+
+      {/* FAQ */}
+      <div style={{ maxWidth: "720px", margin: "0 auto", padding: "60px 24px", borderBottom: "0.5px solid #1e1e1e" }}>
+        <p style={{ fontSize: "11px", letterSpacing: "2px", color: "#555", marginBottom: "24px", fontFamily: font }}>FAQ</p>
+        {data.faq.map((f, i) => (
+          <div key={i} style={{ borderBottom: "0.5px solid #1a1a1a" }}>
+            <button onClick={() => setOpenFaq(openFaq === i ? null : i)} style={{ width: "100%", background: "none", border: "none", padding: "20px 0", display: "flex", justifyContent: "space-between", alignItems: "flex-start", cursor: "pointer", gap: "16px", textAlign: "left" }}>
+              <span style={{ fontSize: "14px", color: "#ccc", lineHeight: "1.5", whiteSpace: "pre-line", fontFamily: font }}>{f.q}</span>
+              <span style={{ color: "#555", fontSize: "18px", flexShrink: 0, marginTop: "2px" }}>{openFaq === i ? "−" : "+"}</span>
+            </button>
+            {openFaq === i && <p style={{ fontSize: "13px", color: "#666", lineHeight: "1.7", padding: "0 0 20px", margin: 0, whiteSpace: "pre-line", fontFamily: font }}>{f.a}</p>}
+          </div>
+        ))}
+      </div>
+
+      {/* Contact */}
+      <div style={{ maxWidth: "720px", margin: "0 auto", padding: "40px 24px 0" }}>
+        <p style={{ fontSize: "11px", letterSpacing: "2px", color: "#555", marginBottom: "12px", fontFamily: font }}>CONTACT · 문의</p>
+        <a href="mailto:kraftonai_ops@krafton.com" style={{ fontSize: "14px", color: "#aaa", fontFamily: font, textDecoration: "none" }}>kraftonai_ops@krafton.com</a>
+      </div>
+      <div style={{ height: "80px" }} />
+    </div>
+  );
+}
+
+export default function App() {
+  const [page, setPage] = useState("landing");
+  const [data, setData] = useState(defaultData);
+  return page === "admin"
+    ? <AdminPage data={data} setData={setData} setPage={setPage} />
+    : <LandingPage data={data} setPage={setPage} />;
+}
